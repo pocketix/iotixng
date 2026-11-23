@@ -1,6 +1,9 @@
 {
   "name": "iotixng",
   "version": "0.0.1",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
   "scripts": {
     "pretest": "node scripts/write-api-base-url.js",
     "test": "ng test",
