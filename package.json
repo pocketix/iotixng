@@ -17,7 +17,8 @@
     "cypress:run": "cypress run --component --browser chrome",
     "cypress:run:e2e": "cypress run --e2e --browser chrome",
     "test:component": "npm run build:lib && npm run cypress:run",
-    "test:e2e": "npm run build:lib && start-server-and-test \"ng serve demo\" http://localhost:4200 cypress:run:e2e"
+    "test:e2e": "npm run build:lib && start-server-and-test \"ng serve demo\" http://localhost:4200 cypress:run:e2e",
+    "typecheck:cypress": "tsc -p cypress/tsconfig.json"
   },
   "peerDependencies": {
     "@angular/animations": "^20.3.30",

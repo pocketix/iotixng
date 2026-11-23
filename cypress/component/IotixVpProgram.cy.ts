@@ -1,14 +1,19 @@
 import { Component } from "@angular/core";
-import { IotixVpModule, IotixVpProgramComponent, IotixVpExpressionComponent, IotixVpTextEditorComponent } from "iotixng";
+import { IotixVpModule, IotixVpProgramComponent, IotixVpExpressionComponent, IotixVpTextEditorComponent, IoTiXVPLanguage } from "iotixng";
 import { createOutputSpy } from "@cypress/angular";
 
-import language from "../../iotix-shared-tests/fixtures/language.json";
-import languageMissingRoot from "../../iotix-shared-tests/fixtures/language-missing-root.json";
+import languageJson from "../../iotix-shared-tests/fixtures/language.json";
+import languageMissingRootJson from "../../iotix-shared-tests/fixtures/language-missing-root.json";
 import siblings from "../../iotix-shared-tests/fixtures/programs/siblings.json";
 import duplicateParams from "../../iotix-shared-tests/fixtures/programs/duplicateParams.json";
 import structureParams from "../../iotix-shared-tests/fixtures/programs/structureParams.json";
 import empty from "../../iotix-shared-tests/fixtures/programs/empty.json";
 import write from "../../iotix-shared-tests/fixtures/programs/write.json";
+
+// JSON imports type "component" as string (IoTiXVPLanguage wants "cmd" | "compound")
+// and params "defs" as a string (iotixng uses a Type<T>), hence the double cast.
+const language = languageJson as unknown as IoTiXVPLanguage;
+const languageMissingRoot = languageMissingRootJson as unknown as IoTiXVPLanguage;
 
 // Shared, framework-agnostic assertions — see iotix-shared-tests/README.md
 import * as selectorsModule from "../../iotix-shared-tests/scenarios/selectors";
