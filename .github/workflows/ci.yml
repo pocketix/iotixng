@@ -31,4 +31,6 @@ jobs:
       - run: npm run test:component
       # The specs' types: Cypress reports type errors but runs the specs anyway.
       - run: npm run typecheck:cypress
+      # Component tests again with istanbul, for the library's coverage report.
+      - run: npm run test:coverage
       - run: npm run test:e2e

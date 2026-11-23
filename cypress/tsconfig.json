@@ -8,5 +8,7 @@
     "types": ["cypress"],
     "allowJs": true
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts"],
+  // Node-side, like ../cypress.config.ts.
+  "exclude": ["coverage.ts"]
 }
