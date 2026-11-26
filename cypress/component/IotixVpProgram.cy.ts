@@ -9,6 +9,7 @@ import duplicateParams from "../../iotix-shared-tests/fixtures/programs/duplicat
 import structureParams from "../../iotix-shared-tests/fixtures/programs/structureParams.json";
 import empty from "../../iotix-shared-tests/fixtures/programs/empty.json";
 import write from "../../iotix-shared-tests/fixtures/programs/write.json";
+import { language as evaluationLanguage } from "../../iotix-shared-tests/fixtures/evaluation";
 
 // JSON imports type "component" as string (IoTiXVPLanguage wants "cmd" | "compound")
 // and params "defs" as a string (iotixng uses a Type<T>), hence the double cast.
@@ -302,16 +303,19 @@ describe("IotixVpExpressionComponent syntax validation (shared cross-repo scenar
     scenarios.flagsSyntaxErrorAndDisablesOk(sel, "5451.Relay1 ==");
   });
 
+  // The dialog checks a condition against the language (checkCondition), so
+  // its references must name the language's variables: "5451.Relay1" is not
+  // one of fixtures/language.json's, hence the evaluation fixtures' language.
   it("does not flag a well-formed expression", () => {
     cy.mount(IotixVpExpressionComponent, {
       imports: [IotixVpModule],
       componentProperties: {
-        language: language,
+        language: evaluationLanguage as unknown as IoTiXVPLanguage,
         value: "",
       },
     });
 
-    scenarios.acceptsWellFormedExpression(sel, "5451.Relay1 == 1");
+    scenarios.acceptsWellFormedExpression(sel, "21.lvl_measurement_percentage_full > 50");
   });
 });
 

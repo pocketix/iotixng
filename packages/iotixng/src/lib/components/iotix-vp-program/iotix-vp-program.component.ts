@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 
 import { IoTiXVPBlock, IoTiXVPProgram } from '../../model/iotix-vp-program.model';
 import { IoTiXVPLanguage } from '../../model/iotix-vp-language.model';
@@ -7,6 +7,7 @@ import { IotixVpTextEditorComponent } from '../iotix-vp-text-editor/iotix-vp-tex
 import { defaultSettings } from '../../util/defaultSettings';
 import { captureAnalyticsEvent, setAnalyticsConsent } from '../../util/analytics';
 import { hasStoredConsent, storeConsent } from '../../util/analyticsConsent';
+import { NO_VIOLATIONS, ProgramViolations, validateEditorProgram } from '../../util/validation/programViolations';
 
 @Component({
     selector: 'iotix-vp-program',
@@ -14,7 +15,7 @@ import { hasStoredConsent, storeConsent } from '../../util/analyticsConsent';
     styleUrls: ['./iotix-vp-program.component.css'],
     standalone: false
 })
-export class IotixVpProgramComponent implements OnInit, OnDestroy {
+export class IotixVpProgramComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input() program: IoTiXVPProgram;
 
@@ -50,7 +51,28 @@ export class IotixVpProgramComponent implements OnInit, OnDestroy {
 
   public hasConsented: boolean = hasStoredConsent();
 
-  constructor() { }
+  /**
+   * The current program's violations against the current language
+   * (validateProgram), passed down to the blocks by path.
+   */
+  public violations: ProgramViolations = NO_VIOLATIONS;
+
+  /** The text editor's JSON error, while its text is invalid. */
+  public textSyntaxError: string | undefined;
+
+  constructor(private cdr: ChangeDetectorRef) { }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['program'] || changes['language']) {
+      this.revalidate();
+    }
+  }
+
+  /** Validates the program against the language again; call after every change of either. */
+  public revalidate() {
+    this.violations = validateEditorProgram(this.program, this.language);
+    this.cdr.markForCheck();
+  }
 
   get analyticsEnabled(): boolean {
     return this.settings.analytics?.enabled ?? false;
@@ -62,6 +84,7 @@ export class IotixVpProgramComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.currentUndo = JSON.stringify(this.program);
+    this.revalidate();
     setAnalyticsConsent(this.analyticsEnabled && this.hasConsented);
   }
 
@@ -91,10 +114,17 @@ export class IotixVpProgramComponent implements OnInit, OnDestroy {
 
   onBlockChange(newBlock: IoTiXVPBlock) {
     this.program.block = newBlock;
+    this.revalidate();
+  }
+
+  onTextSyntaxErrorChange(error: string | undefined) {
+    this.textSyntaxError = error;
+    this.cdr.markForCheck();
   }
 
   updateTextEditor() {
     this.textEditor?.refresh();
+    this.textSyntaxError = undefined;
     this.undoList.push(this.currentUndo);
     this.currentUndo = JSON.stringify(this.program);
     if(this.redoList.length > 0) {
@@ -106,6 +136,7 @@ export class IotixVpProgramComponent implements OnInit, OnDestroy {
 
   updateVisualEditor() {
     this.program = this.textEditor.getProgram();
+    this.revalidate();
     this.undoList.push(this.currentUndo);
     this.currentUndo = JSON.stringify(this.program);
     if(this.redoList.length > 0) {
@@ -116,6 +147,7 @@ export class IotixVpProgramComponent implements OnInit, OnDestroy {
   }
 
   visualEditorUpdated() {
+    this.revalidate();
     if(!this.settings.common.manualSync) {
       this.updateTextEditor();
     }
@@ -140,6 +172,8 @@ export class IotixVpProgramComponent implements OnInit, OnDestroy {
     this.redoList.push(JSON.stringify(this.program))
     this.program = JSON.parse(this.undoList.pop());
     this.currentUndo = JSON.stringify(this.program);
+    this.textSyntaxError = undefined;
+    this.revalidate();
     this.onProgramChange.emit(this.program);
   }
 
@@ -156,6 +190,8 @@ export class IotixVpProgramComponent implements OnInit, OnDestroy {
     this.undoList.push(JSON.stringify(this.program))
     this.program = JSON.parse(this.redoList.pop());
     this.currentUndo = JSON.stringify(this.program);
+    this.textSyntaxError = undefined;
+    this.revalidate();
     this.onProgramChange.emit(this.program);
   }
 
@@ -179,6 +215,7 @@ export class IotixVpProgramComponent implements OnInit, OnDestroy {
     const language = this.checkLanguage();
     if(language) {
       this.language = language;
+      this.revalidate();
     }
   }
 

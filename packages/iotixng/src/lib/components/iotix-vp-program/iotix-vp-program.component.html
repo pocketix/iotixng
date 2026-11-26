@@ -26,10 +26,16 @@
 </div>
 <div class="program">
     <div class="visual-editor" *ngIf="settings.visualEditor?.enabled" [ngClass]="!mobileClosedVisualEditor ? 'mobile-open' : ''">
+        <div class="text-error-banner" *ngIf="textSyntaxError">
+            <i class="pi pi-exclamation-triangle"></i>
+            <span>The text has a JSON error; the visual editor shows the last valid program.</span>
+        </div>
         <iotix-vp-block #blockEditor
             [block]="program.block"
             [language]="language"
             [level]="level"
+            [path]="'block'"
+            [violations]="violations"
             (blockChange)="onBlockChange($event)"
             (onUpdate)="visualEditorUpdated()">
         </iotix-vp-block>
@@ -38,6 +44,7 @@
         <iotix-vp-text-editor #textEditor
             [program]="program"
             [settings]="settings"
+            (syntaxErrorChange)="onTextSyntaxErrorChange($event)"
             (onUpdate)="textEditorUpdated()">
         </iotix-vp-text-editor>
     </div>

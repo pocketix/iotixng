@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { IoTiXVPBlock, IoTiXVPStatement, } from '../../model/iotix-vp-program.model';
 import { IoTiXVPLanguage, IoTiXVPStatementLanguage } from '../../model/iotix-vp-language.model';
 import { captureAnalyticsEvent } from '../../util/analytics';
+import { NO_VIOLATIONS, ProgramViolations, ViolationMessage } from '../../util/validation/programViolations';
 
 @Component({
     selector: 'iotix-vp-block',
@@ -24,6 +25,15 @@ export class IotixVpBlockComponent {
   @Output() blockChange: EventEmitter<IoTiXVPBlock> = new EventEmitter<IoTiXVPBlock>();
 
   @Input() level: number = 0;
+
+  /** This block's path in the program: `block` for the program's own, `block[0].block` for a statement's. */
+  @Input() path: string = 'block';
+
+  /** The program's violations, passed down to every statement in the block. */
+  @Input() violations: ProgramViolations = NO_VIOLATIONS;
+
+  /** Whether the block offers the + (add statement) button. Off for statements a command contains. */
+  @Input() canAdd: boolean = true;
 
   public displayDialog: boolean = false;
 
@@ -75,9 +85,16 @@ export class IotixVpBlockComponent {
 
   public add() {
     if(this.selectedAddStatement) {
-      const newBlock = [...this.block, {
-        name: this.selectedAddStatement.id
-      }];
+      // With the fields its component would add on creation (params, or
+      // condition and block), so the program validated right after adding
+      // already has them.
+      const component = this.selectedAddStatement.component;
+      const statement: IoTiXVPStatement = component === 'cmd'
+        ? { name: this.selectedAddStatement.id, params: [] }
+        : component === 'compound'
+          ? { name: this.selectedAddStatement.id, condition: "", block: [] }
+          : { name: this.selectedAddStatement.id };
+      const newBlock = [...this.block, statement];
       this.replaceBlock(newBlock);
 
       captureAnalyticsEvent('added_statement', {
@@ -96,6 +113,38 @@ export class IotixVpBlockComponent {
 
   public trackByIndex(index: number): number {
     return index;
+  }
+
+  public statementPath(i: number): string {
+    return `${this.path}[${i}]`;
+  }
+
+  /** Messages of this block itself (an empty block). */
+  get blockMessages(): ViolationMessage[] {
+    return this.violations.blockMessages(this.path, this.language);
+  }
+
+  public statementMessages(i: number): ViolationMessage[] {
+    return this.violations.statementMessages(this.statementPath(i), this.language);
+  }
+
+  public statementTooltip(i: number): string | undefined {
+    return this.violations.statementTooltip(this.statementPath(i), this.language);
+  }
+
+  public isArray(value: unknown): boolean {
+    return Array.isArray(value);
+  }
+
+  public hasChildren(statement: IoTiXVPStatement): boolean {
+    const block = (statement as { block?: unknown }).block;
+
+    return Array.isArray(block) && block.length > 0;
+  }
+
+  /** A changed block of a statement this block renders without its own component (an unknown statement). */
+  public onChildBlockChange(statement: IoTiXVPStatement, newBlock: IoTiXVPBlock) {
+    (statement as { block?: IoTiXVPBlock }).block = newBlock;
   }
 
   public searchSuggestedValues(value) {

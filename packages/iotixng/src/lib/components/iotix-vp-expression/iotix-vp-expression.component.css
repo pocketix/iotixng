@@ -23,3 +23,26 @@
 .dealog-menu {
     margin-bottom: 5px;
 }
+
+.input-field.field-error {
+    border: 2px solid #d32f2f;
+}
+
+.input-field.field-incomplete {
+    border: 2px dashed #d08700;
+}
+
+.expression-problems {
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.expression-problem {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #b00020;
+    font-size: 0.875rem;
+}

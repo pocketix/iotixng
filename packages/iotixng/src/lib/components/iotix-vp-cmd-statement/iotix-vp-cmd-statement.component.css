@@ -8,3 +8,34 @@
 .inputexpr {
     flex-grow: 1;
 }
+
+.param-label {
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.param-label.extra {
+    color: white;
+    background-color: #b00020;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-weight: bold;
+}
+
+.contained-statements {
+    margin-top: 10px;
+    padding: 5px 10px;
+    border: 1px dashed red;
+    border-radius: 4px;
+}
+
+.contained-statements-title {
+    color: #b00020;
+    font-weight: bold;
+    font-size: 0.875rem;
+    margin-bottom: 5px;
+}
+
+.param-type {
+    opacity: 0.75;
+}

@@ -1,2 +1,6 @@
 <textarea class="text-area" pInputTextarea [(ngModel)]="editorContent"
     [style]="settings.textEditor?.style" (input)="onInputChange()" (blur)="onBlur()" [ngClass]="syntaxError ? 'error' : ''"></textarea>
+<div class="text-error" *ngIf="syntaxError && syntaxErrorMessage">
+    <i class="pi pi-exclamation-triangle"></i>
+    <span>{{ syntaxErrorMessage }}</span>
+</div>

@@ -1,5 +1,5 @@
-<div class="accordion" [title]="error ?? ''">
-  <div class="accordion-header" [ngClass]="error ? 'error' : ''" (click)="toggleAccordion()"
+<div class="accordion" [title]="tooltip" [attr.data-path]="path ?? null">
+  <div class="accordion-header" [ngClass]="error ? 'error' : (incomplete ? 'incomplete' : '')" (click)="toggleAccordion()"
     [style]="{
       'background-color': backgroundColor,
       'padding': padding + 'px',
@@ -34,6 +34,13 @@
         'color': color
       }"></button>
       <span class="accordion-open-icon" [ngClass]="isOpen ? 'open' : 'closed'"></span>
+    </div>
+  </div>
+  <div class="accordion-problems" *ngIf="messages?.length">
+    <div class="accordion-problem" *ngFor="let message of messages"
+      [ngClass]="message.incomplete ? 'incomplete' : 'error'">
+      <i class="pi" [ngClass]="message.incomplete ? 'pi-info-circle' : 'pi-exclamation-triangle'"></i>
+      <span class="accordion-problem-text">{{ message.text }}</span>
     </div>
   </div>
   <div class="accordion-body" [ngClass]="isOpen ? 'open' : 'closed'"

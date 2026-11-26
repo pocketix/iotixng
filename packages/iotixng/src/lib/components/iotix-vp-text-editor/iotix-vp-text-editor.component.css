@@ -14,3 +14,16 @@
 .text-area.error {
     color: red !important;
 }
+
+.text-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    padding: 4px 10px;
+    color: #b00020;
+    background-color: #fdecea;
+    border: 1px dashed red;
+    border-radius: 4px;
+    font-size: 0.875rem;
+}

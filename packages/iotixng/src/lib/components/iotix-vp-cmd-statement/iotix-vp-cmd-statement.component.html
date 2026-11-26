@@ -1,9 +1,12 @@
 <iotix-vp-statement
     [title]="language.statements[statements.name]?.label ?? statements.name"
-    [icon]="(correctPos) ? (language.statements[statements.name]?.icon ?? defaultstatementsLanguage.icon) : language.err.icon"
-    [color]="(correctPos) ? (language.statements[statements.name]?.color ?? defaultstatementsLanguage.color) : language.err.color"
-    [backgroundColor]="(correctPos) ? (updating ? '#00AA00' : (language.statements[statements.name]?.backgroundColor ?? defaultstatementsLanguage.backgroundColor)) : language.err.backgroundColor"
-    [error]="(correctPos) ? undefined : 'Wrong position!'"
+    [icon]="(!hasError) ? (language.statements[statements.name]?.icon ?? defaultstatementsLanguage.icon) : language.err.icon"
+    [color]="(!hasError) ? (language.statements[statements.name]?.color ?? defaultstatementsLanguage.color) : language.err.color"
+    [backgroundColor]="(!hasError) ? (updating ? '#00AA00' : (language.statements[statements.name]?.backgroundColor ?? defaultstatementsLanguage.backgroundColor)) : language.err.backgroundColor"
+    [error]="errorText"
+    [incomplete]="isIncomplete"
+    [messages]="messages"
+    [path]="path"
     (onUp)="up()"
     (onDown)="down()"
     (onDelete)="delete()">
@@ -25,6 +28,8 @@
                             [value]="param"
                             [language]="language"
                             [blockType]="statements.name"
+                            [isCondition]="false"
+                            [state]="paramState(i)"
                             (onValueChanged)="onInputChange($event, i)">
                         </iotix-vp-expression>
                         <!--<input [id]="i" pInputText [ngModel]="param" (input)="onInputChange($event.target.value, i)"/>-->
@@ -43,16 +48,50 @@
                 </div>
             </ng-template>
             <ng-template #structure>
-                <div class="inputgroup" *ngFor="let param of language.statements[statements.name]?.extensions?.params?.defs; let i = index">
-                    <span>{{ param.name }}</span>
+                <div class="inputgroup" *ngFor="let param of structureDefs; let i = index">
+                    <label class="param-label"><span class="param-name">{{ param.name }}</span><span class="param-type" *ngIf="paramTypeLabel(param.type) as type"> · {{ type }}</span></label>
                     <iotix-vp-expression class="inputexpr"
                         [value]="statements.params[i]"
                         [language]="language"
                         [blockType]="statements.name"
+                        [isCondition]="false"
+                        [state]="paramState(i)"
                         (onValueChanged)="onInputChange($event, i)">
                     </iotix-vp-expression>
                 </div>
+                <!-- Params beyond the structure's defs: shown, marked and removable instead of hidden. -->
+                <div class="inputgroup extra-param" *ngFor="let i of extraParamIndexes">
+                    <label class="param-label extra"><span>extra</span></label>
+                    <iotix-vp-expression class="inputexpr"
+                        [value]="statements.params[i]"
+                        [language]="language"
+                        [blockType]="statements.name"
+                        [isCondition]="false"
+                        [state]="paramState(i) ?? 'error'"
+                        (onValueChanged)="onInputChange($event, i)">
+                    </iotix-vp-expression>
+                    <button pButton class="remove-extra-param" [ngStyle]="{'margin': '1px'}" icon="pi pi-times" (click)="remove(i)" [style]="{
+                        'background-color': (language.statements[statements.name].backgroundColor ?? defaultstatementsLanguage.backgroundColor) + 44,
+                        'border-color': (language.statements[statements.name].color ?? defaultstatementsLanguage.color),
+                        'color': (language.statements[statements.name].color ?? defaultstatementsLanguage.color)
+                      }"></button>
+                </div>
             </ng-template>
         </ng-template>
+        <!-- A command cannot contain statements; ones that arrived by text are shown here to be moved or deleted. -->
+        <div class="contained-statements" *ngIf="hasChildren">
+            <div class="contained-statements-title">Contained statements (not allowed here)</div>
+            <iotix-vp-block
+                [block]="children"
+                [language]="language"
+                [parent]="statements"
+                [level]="level + 1"
+                [path]="path + '.block'"
+                [violations]="violations"
+                [canAdd]="false"
+                (blockChange)="onChildrenChange($event)"
+                (onUpdate)="update()">
+            </iotix-vp-block>
+        </div>
     </div>
 </iotix-vp-statement>
