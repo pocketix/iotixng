@@ -1,7 +1,8 @@
 import posthog from 'posthog-js';
 
-const POSTHOG_KEY = 'phc_Rnee6Qq5vgXvJ5NCh2ls9RIFvWgpO83bjuUb53yvss2';
-const POSTHOG_HOST = 'https://posthog.iotix.org';
+const POSTHOG_KEY = 'phc_88fdEHHib8xPJX9oSLDkcFoSaTLZqoKqQP0h17dcax0';
+// PostHog Cloud (US), project 233396.
+const POSTHOG_HOST = 'https://us.i.posthog.com';
 
 let consented = false;
 let initialized = false;
@@ -19,6 +20,7 @@ function setAnalyticsConsent(value: boolean): void {
     initialized = true;
     posthog.init(POSTHOG_KEY, {
       api_host: POSTHOG_HOST,
+      ui_host: 'https://us.posthog.com',
       person_profiles: 'always',
       autocapture: true
     });

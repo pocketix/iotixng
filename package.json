@@ -5,14 +5,14 @@
     "node": "^22.12.0 || >=24.0.0"
   },
   "scripts": {
-    "pretest": "node scripts/write-api-base-url.js",
+    "pretest": "node scripts/write-build-env.js",
     "test": "ng test",
     "build": "ng build",
     "install:all": "npm i",
-    "postinstall": "node scripts/write-api-base-url.js",
-    "prestart:demo": "npm run build:lib && node scripts/write-api-base-url.js",
+    "postinstall": "node scripts/write-build-env.js",
+    "prestart:demo": "npm run build:lib && node scripts/write-build-env.js",
     "start:demo": "ng serve demo",
-    "prebuild:demo": "npm run build:lib && node scripts/write-api-base-url.js",
+    "prebuild:demo": "npm run build:lib && node scripts/write-build-env.js",
     "build:demo": "ng build demo",
     "build:lib": "ng build iotixng",
     "postbuild:lib": "node scripts/link-lib.js",

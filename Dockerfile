@@ -11,6 +11,8 @@ RUN npm run install:all
 # Base URL of the demo backend, e.g. /api with API_URL set at run time (see
 # demo/10-api-url.conf.template). Empty builds the offline demo without Evaluate.
 ARG API_BASE_URL=""
+# 1 turns on PostHog tracking behind the consent dialog.
+ARG ANALYTICS=""
 RUN npm run build:demo
 
 # Stage 2: Serve the React app using Nginx

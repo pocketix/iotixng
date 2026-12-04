@@ -82,6 +82,9 @@ The Docker image takes it as a build argument: `docker build --build-arg API_BAS
 
 The [example backend](https://github.com/pocketix/iotix/tree/master/example-backend) in the iotix repository implements the API, evaluates programs with iotix-node, and documents the endpoints with examples.
 
+### Analytics (optional)
+The editor can send usage events to PostHog, only after the user agrees in a consent dialog. The demo turns this on when built or started with `ANALYTICS=1` (`ANALYTICS=1 npm run start:demo`, or `--build-arg ANALYTICS=1` for the Docker image). Without it, as in the public demo, nothing is tracked. A host embedding the editor turns it on with `analytics: { enabled: true }` in the editor's settings.
+
 ## **Tests**
 Requires Google Chrome; the Cypress runs use it.
 
