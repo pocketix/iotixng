@@ -5,7 +5,7 @@
  * and iotixng, so the editors check conditions with the interpreter's own
  * whitelist. Keep the copies in sync with iotix-node's. Depends on jsep only.
  *
- * Copied from iotix-node src/ConditionGrammar.ts at commit d1d26b7.
+ * Copied from iotix-node src/ConditionGrammar.ts at commit 59a856d.
  *
  * iotix-node's BasicConditionParser builds the evaluable condition from the
  * tree parseCondition() returns, so this file is the one whitelist of what a
@@ -26,7 +26,16 @@ const ARITHMETIC_OPERATORS = ['+', '-', '*', '/'] as const;
 // compare strictly.
 const COMPARISON_OPERATORS = ['<', '<=', '>', '>=', '==', '===', '!=', '!=='] as const;
 
-/** Every binary operator a condition may use, besides && and ||. */
+/**
+ * Word aliases of the logical operators, parsed with the same precedence and
+ * turned into && and || in the tree, so the rest of the interpreter only
+ * sees && and ||. Lower case only.
+ */
+const LOGICAL_ALIASES = {and: '&&', or: '||'} as const;
+
+Object.entries(LOGICAL_ALIASES).forEach(([alias, operator]) => jsep.addBinaryOp(alias, jsep.binary_ops[operator]));
+
+/** Every binary operator a condition may use, besides the logical ones (&&, ||, and, or). */
 const BINARY_OPERATORS = [...ARITHMETIC_OPERATORS, ...COMPARISON_OPERATORS] as const;
 
 /** Operators that throw `Division by zero` when the right operand is 0 (Divide in Operators.ts). */
@@ -249,8 +258,12 @@ function parseCondition(raw: string, labels: readonly string[] = []): {tree: Con
             case 'BinaryExpression': {
                 const binary = node as jsep.BinaryExpression;
 
-                if (binary.operator === '&&' || binary.operator === '||') {
-                    return {kind: 'logical', operator: binary.operator, left: build(binary.left), right: build(binary.right)};
+                const logical = binary.operator in LOGICAL_ALIASES
+                    ? LOGICAL_ALIASES[binary.operator as keyof typeof LOGICAL_ALIASES]
+                    : binary.operator;
+
+                if (logical === '&&' || logical === '||') {
+                    return {kind: 'logical', operator: logical, left: build(binary.left), right: build(binary.right)};
                 }
 
                 if (!(BINARY_OPERATORS as readonly string[]).includes(binary.operator)) {
