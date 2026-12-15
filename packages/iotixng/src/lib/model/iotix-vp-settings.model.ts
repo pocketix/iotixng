@@ -10,7 +10,9 @@ export type IoTiXVPSettings = {
 }
 
 export type IoTiXVPAnalyticsSettings = {
-    enabled: boolean
+    enabled: boolean,
+    /** Where events go; defaults to PostHog Cloud (US). A host may route them through its own domain. */
+    apiHost?: string
 }
 
 export type IoTiXVPMenuSettings = {

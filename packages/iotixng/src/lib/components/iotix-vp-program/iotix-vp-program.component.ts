@@ -85,12 +85,12 @@ export class IotixVpProgramComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.currentUndo = JSON.stringify(this.program);
     this.revalidate();
-    setAnalyticsConsent(this.analyticsEnabled && this.hasConsented);
+    setAnalyticsConsent(this.analyticsEnabled && this.hasConsented, this.settings.analytics?.apiHost);
   }
 
   handleAgreeClose() {
     storeConsent();
-    setAnalyticsConsent(true);
+    setAnalyticsConsent(true, this.settings.analytics?.apiHost);
     captureAnalyticsEvent('data_analysis_agreed', {
       timestamp: new Date().toISOString(),
       vpl_version: 'vpl_ng'

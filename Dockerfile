@@ -13,6 +13,9 @@ RUN npm run install:all
 ARG API_BASE_URL=""
 # 1 turns on PostHog tracking behind the consent dialog.
 ARG ANALYTICS=""
+# Where the tracking events go, e.g. https://example.org/app/e7 forwarding to
+# PostHog (see the README); empty for PostHog Cloud.
+ARG POSTHOG_HOST=""
 # The path the demo is served under behind a proxy that strips it, e.g.
 # /pocketixng/ (the pocketix landing page's)
 ARG BASE_HREF=/
