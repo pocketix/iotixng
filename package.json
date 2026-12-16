@@ -60,7 +60,7 @@
     "@types/jasmine": "~5.1.0",
     "@types/node": "^26.4.1",
     "babel-plugin-istanbul": "^8.0.0",
-    "cypress": "^16.0.0",
+    "cypress": "^16.6.0",
     "istanbul-lib-coverage": "^3.2.2",
     "jasmine-core": "~5.9.0",
     "jasmine-spec-reporter": "~7.0.0",
