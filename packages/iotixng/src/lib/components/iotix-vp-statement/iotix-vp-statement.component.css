@@ -14,6 +14,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .accordion-header.error {
@@ -71,6 +72,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
+  margin-left: auto;
 }
 
 .accordion-open-icon {
