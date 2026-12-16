@@ -12,7 +12,10 @@
     <div class="dealog-menu">
         <div class="p-inputgroup">
             <p-dropdown [options]="variables" [(ngModel)]="selectedVariable" placeholder="Use a variable" [baseZIndex]="200000" appendTo="body"
-                [style]="{ width: '100%' }">
+                [style]="{ width: '100%' }" panelStyleClass="expression-variable-panel">
+                <ng-template let-variable pTemplate="item">
+                    <span *ngFor="let part of variableParts(variable.label)" class="variable-part">{{ part }}</span>
+                </ng-template>
             </p-dropdown>
             <button pButton
                 type="button" icon="pi pi-plus" iconPos="left"

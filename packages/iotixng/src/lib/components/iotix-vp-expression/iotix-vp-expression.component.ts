@@ -109,6 +109,12 @@ export class IotixVpExpressionComponent implements OnInit, OnDestroy {
     });
   }
 
+  // In the open list a long name wraps after a dot first ("Water Level." |
+  // "lvl_measurement_percent_full"); a piece wider than the list breaks anywhere.
+  variableParts(label: string): string[] {
+    return label.match(/[^.]*\.|[^.]+/g) ?? [label];
+  }
+
   addVariable() {
     const selectedVariable = this.selectedVariable?.label ?? "";
 
