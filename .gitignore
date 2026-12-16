@@ -50,5 +50,7 @@ testem.log
 cypress/videos
 cypress/screenshots
 cypress/downloads
-# generated from API_BASE_URL by scripts/write-api-base-url.js
+# generated from API_BASE_URL and ANALYTICS by scripts/write-build-env.js
 demo/src/app/util/api-base-url.ts
+demo/src/app/util/analytics-enabled.ts
+.nyc_output/

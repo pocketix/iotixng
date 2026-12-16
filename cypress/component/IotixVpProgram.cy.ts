@@ -1,14 +1,20 @@
 import { Component } from "@angular/core";
-import { IotixVpModule, IotixVpProgramComponent, IotixVpExpressionComponent, IotixVpTextEditorComponent } from "iotixng";
+import { IotixVpModule, IotixVpProgramComponent, IotixVpExpressionComponent, IotixVpTextEditorComponent, IoTiXVPLanguage } from "iotixng";
 import { createOutputSpy } from "@cypress/angular";
 
-import language from "../../iotix-shared-tests/fixtures/language.json";
-import languageMissingRoot from "../../iotix-shared-tests/fixtures/language-missing-root.json";
+import languageJson from "../../iotix-shared-tests/fixtures/language.json";
+import languageMissingRootJson from "../../iotix-shared-tests/fixtures/language-missing-root.json";
 import siblings from "../../iotix-shared-tests/fixtures/programs/siblings.json";
 import duplicateParams from "../../iotix-shared-tests/fixtures/programs/duplicateParams.json";
 import structureParams from "../../iotix-shared-tests/fixtures/programs/structureParams.json";
 import empty from "../../iotix-shared-tests/fixtures/programs/empty.json";
 import write from "../../iotix-shared-tests/fixtures/programs/write.json";
+import { language as evaluationLanguage } from "../../iotix-shared-tests/fixtures/evaluation";
+
+// JSON imports type "component" as string (IoTiXVPLanguage wants "cmd" | "compound")
+// and params "defs" as a string (iotixng uses a Type<T>), hence the double cast.
+const language = languageJson as unknown as IoTiXVPLanguage;
+const languageMissingRoot = languageMissingRootJson as unknown as IoTiXVPLanguage;
 
 // Shared, framework-agnostic assertions — see iotix-shared-tests/README.md
 import * as selectorsModule from "../../iotix-shared-tests/scenarios/selectors";
@@ -297,16 +303,80 @@ describe("IotixVpExpressionComponent syntax validation (shared cross-repo scenar
     scenarios.flagsSyntaxErrorAndDisablesOk(sel, "5451.Relay1 ==");
   });
 
+  // The dialog checks a condition against the language (checkCondition), so
+  // its references must name the language's variables: "5451.Relay1" is not
+  // one of fixtures/language.json's, hence the evaluation fixtures' language.
   it("does not flag a well-formed expression", () => {
     cy.mount(IotixVpExpressionComponent, {
       imports: [IotixVpModule],
       componentProperties: {
-        language: language,
+        language: evaluationLanguage as unknown as IoTiXVPLanguage,
         value: "",
       },
     });
 
-    scenarios.acceptsWellFormedExpression(sel, "5451.Relay1 == 1");
+    scenarios.acceptsWellFormedExpression(sel, "21.lvl_measurement_percentage_full > 50");
+  });
+});
+
+// Regression test for the variable picker in the expression dialog: on a
+// phone, picking a long variable name pushed the Add button out of the
+// dialog. The open list must show the name in full and stay on screen; once
+// picked, the closed field cuts the name off and Add stays inside the dialog.
+describe("IotixVpExpressionComponent variable picker on a phone", () => {
+  const longName = "Water Level.lvl_measurement_percent_full";
+  const wrapsAtDot = "Water Level.lvl_measurement_percent_full_of_the_tank";
+  const tooLong = "Pump.a_parameter_name_far_too_long_for_one_line_of_a_phone_screen";
+
+  it("shows a long name in full while picking and keeps Add inside the dialog", () => {
+    cy.viewport(360, 780);
+    cy.mount(IotixVpExpressionComponent, {
+      imports: [IotixVpModule],
+      componentProperties: {
+        language: {
+          ...language,
+          variables: [...language.variables, { id: longName, label: longName }, { id: wrapsAtDot, label: wrapsAtDot },
+            { id: tooLong, label: tooLong }],
+        },
+        value: "",
+      },
+    });
+
+    cy.get(sel.expressionEllipsisButton).click({ force: true });
+    cy.get(".p-dialog .p-dropdown").click();
+    cy.contains(".p-dropdown-item", longName).should("be.visible").then(([item]) => {
+      expect(item.scrollWidth, "the open list shows the name in full").to.be.at.most(item.clientWidth);
+    });
+    cy.get(".p-dropdown-panel").then(([panel]) => {
+      expect(panel.getBoundingClientRect().left, "the open list stays on screen").to.be.at.least(0);
+      expect(panel.getBoundingClientRect().right, "the open list stays on screen").to.be.at.most(360);
+    });
+    // A name too long for one line breaks at the dot, not at the space in
+    // "Water Level".
+    cy.contains(".p-dropdown-item", wrapsAtDot).then(([item]) => {
+      const [device, parameter] = Array.from(item.querySelectorAll(".variable-part"));
+      expect(device.textContent).to.equal("Water Level.");
+      expect(device.getClientRects(), "the device name stays on one line").to.have.length(1);
+      expect(parameter.getClientRects(), "the parameter stays on one line").to.have.length(1);
+      expect(parameter.getBoundingClientRect().top, "the parameter starts a new line")
+        .to.be.at.least(device.getBoundingClientRect().bottom);
+    });
+    // A piece wider than the list breaks anywhere rather than spilling out.
+    cy.contains(".p-dropdown-item", tooLong).then(([item]) => {
+      expect(item.scrollWidth, "a too long piece wraps inside the list").to.be.at.most(item.clientWidth);
+    });
+    cy.contains(".p-dropdown-item", longName).click();
+
+    cy.get(".p-dialog .p-dropdown").should("contain.text", "Water Level");
+    cy.get(".p-dialog").then(([dialog]) => {
+      const box = dialog.getBoundingClientRect();
+      const field = dialog.querySelector(".p-dropdown")!.getBoundingClientRect();
+      cy.contains(".p-dialog button", "Add").should("be.visible").then(([button]) => {
+        const add = button.getBoundingClientRect();
+        expect(add.right, "Add ends inside the dialog").to.be.at.most(box.right);
+        expect(add.left, "Add starts after the field").to.be.at.least(field.right);
+      });
+    });
   });
 });
 

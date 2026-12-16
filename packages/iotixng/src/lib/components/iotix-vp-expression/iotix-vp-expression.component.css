@@ -23,3 +23,46 @@
 .dealog-menu {
     margin-bottom: 5px;
 }
+
+/* The variable list is appended to <body>, outside this component, so its
+   rules need ::ng-deep; the panel class keeps them to this list. It shows every
+   name in full: it may be wider than the closed field, but never wider than
+   the screen, and long names wrap. */
+::ng-deep .expression-variable-panel {
+    max-width: calc(100vw - 1rem);
+}
+
+::ng-deep .expression-variable-panel .p-dropdown-item {
+    white-space: normal;
+}
+
+/* Each piece of a name (up to and including a dot) stays on one line when it
+   fits, so a line breaks at a dot first; a piece wider than the list wraps. */
+::ng-deep .expression-variable-panel .variable-part {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.input-field.field-error {
+    border: 2px solid #d32f2f;
+}
+
+.input-field.field-incomplete {
+    border: 2px dashed #d08700;
+}
+
+.expression-problems {
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.expression-problem {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #b00020;
+    font-size: 0.875rem;
+}

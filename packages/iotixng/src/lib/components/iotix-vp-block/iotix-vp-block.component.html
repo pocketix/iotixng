@@ -9,6 +9,8 @@
                     [position]="i"
                     [parent]="parent"
                     [level]="level"
+                    [path]="statementPath(i)"
+                    [violations]="violations"
                     (onUp)="up(statement, i)"
                     (onDown)="down(statement, i)"
                     (onDelete)="delete(statement, i)"
@@ -21,6 +23,8 @@
                     [position]="i"
                     [parent]="parent"
                     [level]="level"
+                    [path]="statementPath(i)"
+                    [violations]="violations"
                     (onUp)="up(statement, i)"
                     (onDown)="down(statement, i)"
                     (onDelete)="delete(statement, i)"
@@ -33,6 +37,9 @@
                     [backgroundColor]="language.statements[statement.name].backgroundColor"
                     [openBtn]="false"
                     [isOpen]="false"
+                    [path]="statementPath(i)"
+                    [messages]="statementMessages(i)"
+                    [error]="statementTooltip(i)"
                     (onUp)="up(statement, i)"
                     (onDown)="down(statement, i)"
                     (onDelete)="delete(statement, i)"
@@ -41,22 +48,56 @@
             </ng-container>
         </ng-template>
         <ng-template #unknown>
-            <iotix-vp-statement
+            <!-- Rendered open with what it holds, so nothing is hidden while its name is fixed. -->
+            <iotix-vp-statement class="unknown-statement"
                 [title]="statement.name"
                 [icon]="language.err.icon"
                 [color]="language.err.color"
                 [backgroundColor]="language.err.backgroundColor"
-                [openBtn]="false"
-                [isOpen]="false"
-                [error]="'Unknown statemet!'"
+                [openBtn]="true"
+                [isOpen]="true"
+                [path]="statementPath(i)"
+                [messages]="statementMessages(i)"
+                [error]="statementTooltip(i) ?? 'Unknown statement!'"
                 (onUp)="up(statement, i)"
                 (onDown)="down(statement, i)"
                 (onDelete)="delete(statement, i)"
                 (onUpdate)="update()">
+                <div header *ngIf="isArray($any(statement).params)">
+                    ({{ $any(statement).params.join(', ') }})
+                </div>
+                <div body>
+                    <div class="unknown-field" *ngIf="$any(statement).condition">
+                        <span class="unknown-field-label">condition</span>
+                        <input class="unknown-field-value" pInputText readonly [value]="$any(statement).condition"/>
+                    </div>
+                    <ng-container *ngIf="isArray($any(statement).params)">
+                        <div class="unknown-field unknown-param" *ngFor="let param of $any(statement).params; let j = index; trackBy: trackByIndex">
+                            <span class="unknown-field-label">param {{ j }}</span>
+                            <input class="unknown-field-value" pInputText readonly [value]="param"/>
+                        </div>
+                    </ng-container>
+                    <iotix-vp-block *ngIf="hasChildren(statement)"
+                        [block]="$any(statement).block"
+                        [language]="language"
+                        [parent]="statement"
+                        [level]="level + 1"
+                        [path]="statementPath(i) + '.block'"
+                        [violations]="violations"
+                        [canAdd]="false"
+                        (blockChange)="onChildBlockChange(statement, $event)"
+                        (onUpdate)="update()">
+                    </iotix-vp-block>
+                </div>
             </iotix-vp-statement>
         </ng-template>
     </div>
-    <button pButton icon="pi pi-plus" (click)="displayDialog = true" [style]="{
+    <div class="block-problem" *ngFor="let message of blockMessages"
+        [ngClass]="message.incomplete ? 'incomplete' : 'error'" [attr.data-path]="path">
+        <i class="pi" [ngClass]="message.incomplete ? 'pi-info-circle' : 'pi-exclamation-triangle'"></i>
+        <span>{{ message.text }}</span>
+    </div>
+    <button *ngIf="canAdd" pButton icon="pi pi-plus" (click)="displayDialog = true" [style]="{
         'background-color': language.statements[parent.name]?.backgroundColor ?? language.err.backgroundColor,
         'border-color': language.statements[parent.name]?.color ?? language.err.color,
         'color': language.statements[parent.name]?.color ?? language.err.color

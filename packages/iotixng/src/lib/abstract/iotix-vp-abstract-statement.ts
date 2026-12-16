@@ -1,14 +1,14 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from "@angular/core";
+import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
 import { IoTiXVPAbstractStatement } from "../model/iotix-vp-program.model";
 import { IoTiXVPLanguage } from "../model/iotix-vp-language.model";
-import { IotixVpTestposPipe } from "../pipes/iotix-vp-testpos.pipe";
+import { NO_VIOLATIONS, ProgramViolations, ViolationMessage } from "../util/validation/programViolations";
 
 @Component({
     template: '',
     standalone: false
 })
-export abstract class IoTiXGVPAbstracStatement<T extends IoTiXVPAbstractStatement> implements OnInit, OnChanges {
-  
+export abstract class IoTiXGVPAbstracStatement<T extends IoTiXVPAbstractStatement> implements OnInit {
+
   @Input() statements: T;
 
   @Input() language: IoTiXVPLanguage;
@@ -21,6 +21,15 @@ export abstract class IoTiXGVPAbstracStatement<T extends IoTiXVPAbstractStatemen
 
   @Input() level: number = 0;
 
+  /** This statement's path in the program, e.g. `block[0].block[1]`. */
+  @Input() path: string = '';
+
+  /**
+   * The program's violations (validateProgram, run by the program component).
+   * The markers of this statement, its condition and its params come from here.
+   */
+  @Input() violations: ProgramViolations = NO_VIOLATIONS;
+
   @Output() onUp: EventEmitter<void> = new EventEmitter<void>();
 
   @Output() onDown: EventEmitter<void> = new EventEmitter<void>();
@@ -29,8 +38,6 @@ export abstract class IoTiXGVPAbstracStatement<T extends IoTiXVPAbstractStatemen
 
   @Output() onUpdate: EventEmitter<void> = new EventEmitter<void>();
 
-  public correctPos: boolean = true;
-
   public constructor() {
   }
 
@@ -38,53 +45,35 @@ export abstract class IoTiXGVPAbstracStatement<T extends IoTiXVPAbstractStatemen
     if(!this.statements) {
       this.statements = this.getDefaultStatement();
     }
-    
-    this.checkPosition();
   }
 
   protected abstract getDefaultStatement(): T;
 
-  public ngOnChanges(changes: SimpleChanges): void {
-    for (const propName in changes) {
-      if (changes.hasOwnProperty(propName)) {
-        switch (propName) {
-          case 'blockLength':
-          case 'position':
-          case 'language':
-          case 'parent':
-          case 'statements': {
-            this.checkPosition();
-            break;
-          }
-        }
-      }
-    }
+  /** Whether the statement has a violation that is not only "incomplete" (red marker). */
+  get hasError(): boolean {
+    return this.violations.statementState(this.path) === 'error';
   }
 
-  protected checkPosition() {
-    const transformPipe = new IotixVpTestposPipe()
-    this.correctPos =
-      transformPipe.transform(this.position, this.blockLength,
-        true, this.language.statements[this.statements.name]?.positions) &&
-      transformPipe.transform(this.position, this.blockLength,
-        false, this.language.statements[this.statements.name]?.avoidPositions) &&
-      this.isInCorrectParent() && this.isInCorrectLevel()
+  /** Whether all of the statement's violations are "incomplete" (amber marking). */
+  get isIncomplete(): boolean {
+    return this.violations.statementState(this.path) === 'incomplete';
   }
 
-  protected isInCorrectParent() {
-    const parents = this.language.statements[this.statements.name]?.parents;
-    const avoidParents = this.language.statements[this.statements.name]?.avoidParents;
-    const result = (!parents || parents.includes(this.parent.name)) &&
-        (!avoidParents || !avoidParents.includes(this.parent.name))
-    return result;
+  get messages(): ViolationMessage[] {
+    return this.violations.statementMessages(this.path, this.language);
   }
 
-  protected isInCorrectLevel() {
-    const levels = this.language.statements[this.statements.name]?.levels;
-    const avoidLevels = this.language.statements[this.statements.name]?.avoidLevels;
-    const result = (!levels || levels.includes(this.level)) &&
-        (!avoidLevels || !avoidLevels.includes(this.level))
-    return result;
+  /** The `error` (tooltip and red marker) of the statement shell. */
+  get errorText(): string | undefined {
+    return this.hasError ? this.violations.statementTooltip(this.path, this.language) : undefined;
+  }
+
+  get conditionState(): 'error' | 'incomplete' | undefined {
+    return this.violations.fieldState(`${this.path}.condition`);
+  }
+
+  paramState(i: number): 'error' | 'incomplete' | undefined {
+    return this.violations.fieldState(`${this.path}.params[${i}]`);
   }
 
   up() {

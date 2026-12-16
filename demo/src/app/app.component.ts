@@ -7,11 +7,14 @@ import {
     serializedToReadableCapabilityAndVariablesReplacer
 } from './util/capabilityAndVariablesReplacers';
 import {
+    defaultSettings,
     IoTiXVPProgram,
+    IoTiXVPSettings,
     IoTiXVPStatementLanguage,
     IoTiXVPVariable
 } from "iotixng";
 import { DemoBackend } from './util/backend';
+import { analyticsEnabled, posthogHost } from './util/analytics-enabled';
 
 @Component({
     selector: 'app-root',
@@ -26,6 +29,10 @@ export class AppComponent {
     capabilities: (IoTiXVPStatementLanguage & { capabilityId: string })[] = [];
     variables: IoTiXVPVariable[] = [];
     evaluateButtonEnabled = false;
+    // ANALYTICS=1 when building or starting the demo turns on PostHog tracking,
+    // behind the editor's consent dialog. Off by default, e.g. in the public demo.
+    // POSTHOG_HOST sends the events through another address; empty for PostHog Cloud.
+    settings: IoTiXVPSettings = {...defaultSettings, analytics: {enabled: analyticsEnabled, apiHost: posthogHost || undefined}};
 
     constructor(private messageService: MessageService, public backend: DemoBackend) {
 

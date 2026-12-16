@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ViolationMessage } from '../../util/validation/programViolations';
 
 
 @Component({
@@ -29,6 +30,15 @@ export class IotixVpStatementComponent implements OnInit {
 
   @Input() error: string;
 
+  /** Shown as amber "incomplete" marking when there is no `error`. */
+  @Input() incomplete: boolean = false;
+
+  /** Validation messages, shown as lines under the header. */
+  @Input() messages: ViolationMessage[] = [];
+
+  /** The statement's path in the program (`block[0].block[1]`), set as data-path. */
+  @Input() path: string;
+
   @Output() onUp: EventEmitter<void> = new EventEmitter<void>();
 
   @Output() onDown: EventEmitter<void> = new EventEmitter<void>();
@@ -38,6 +48,14 @@ export class IotixVpStatementComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
+  }
+
+  get tooltip(): string {
+    if (this.error) {
+      return this.error;
+    }
+
+    return this.messages?.length ? this.messages.map(message => message.text).join('\n') : '';
   }
 
   toggleAccordion() {

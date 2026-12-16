@@ -17,6 +17,9 @@ export class IotixVpTextEditorComponent implements OnInit, OnChanges, OnDestroy 
 
   @Output() onUpdate: EventEmitter<void> = new EventEmitter<void>();
 
+  /** The text's JSON error after each check (undefined once the text is valid again). */
+  @Output() syntaxErrorChange: EventEmitter<string | undefined> = new EventEmitter<string | undefined>();
+
   protected timer;
 
   public editorContent: string;
@@ -24,6 +27,9 @@ export class IotixVpTextEditorComponent implements OnInit, OnChanges, OnDestroy 
   public actBlock: IoTiXVPBlock;
 
   public syntaxError: boolean = false;
+
+  /** The JSON.parse error (or the shape error) of the text, shown under the text area. */
+  public syntaxErrorMessage: string | undefined;
 
   protected changed: boolean = false;
 
@@ -55,6 +61,7 @@ export class IotixVpTextEditorComponent implements OnInit, OnChanges, OnDestroy 
     this.editorContent = JSON.stringify(this.program.block, null, 2);
     this.actBlock = this.program.block;
     this.syntaxError = false;
+    this.syntaxErrorMessage = undefined;
   }
 
   public refresh() {
@@ -76,15 +83,28 @@ export class IotixVpTextEditorComponent implements OnInit, OnChanges, OnDestroy 
     }
     this.timer = setTimeout(() => {
       try {
-        this.actBlock = JSON.parse(this.editorContent);
+        const parsed = JSON.parse(this.editorContent);
+
+        if (!Array.isArray(parsed)) {
+          throw new Error('Expected a JSON array of statements');
+        }
+
+        this.actBlock = parsed;
         this.syntaxError = false;
+        this.syntaxErrorMessage = undefined;
+        this.syntaxErrorChange.emit(undefined);
         if(!this.settings.common.manualSync) {
           this.update();
         }
       } catch(e) {
         this.syntaxError = true;
+        this.syntaxErrorMessage = e instanceof Error ? e.message : String(e);
+        this.syntaxErrorChange.emit(this.syntaxErrorMessage);
       }
       this.timer = undefined;
+      // A timer callback: mark the view so the error message refreshes
+      // under zoneless change detection too.
+      this.cdr.markForCheck();
     }, 1000);
   }
 

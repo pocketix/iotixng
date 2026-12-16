@@ -14,10 +14,45 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .accordion-header.error {
   border: 1px dashed red;
+}
+
+.accordion-header.incomplete {
+  border: 1px dashed #d08700 !important;
+}
+
+.accordion-problems {
+  display: flex;
+  flex-direction: column;
+}
+
+.accordion-problem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+}
+
+.accordion-problem.error {
+  color: #b00020;
+  background-color: #fdecea;
+  border-left: 1px dashed red;
+  border-right: 1px dashed red;
+  border-bottom: 1px dashed red;
+}
+
+.accordion-problem.incomplete {
+  color: #8a5300;
+  background-color: #fff6e0;
+  border-left: 1px dashed #d08700;
+  border-right: 1px dashed #d08700;
+  border-bottom: 1px dashed #d08700;
 }
 
 .accordion-header-left {
@@ -37,6 +72,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
+  margin-left: auto;
 }
 
 .accordion-open-icon {

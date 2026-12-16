@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { IoTiXVPCommand, IoTiXVPExpression } from '../../model/iotix-vp-program.model';
+import { IoTiXVPBlock, IoTiXVPCommand, IoTiXVPExpression } from '../../model/iotix-vp-program.model';
 import { IoTiXVPStatementLanguage } from '../../model/iotix-vp-language.model';
 import { IoTiXGVPAbstracStatement } from '../../abstract/iotix-vp-abstract-statement';
+import { typeLabel } from '../../util/validation/programViolations';
+
+const NO_DEFS: { name: string, type: unknown }[] = [];
 
 @Component({
     selector: 'iotix-vp-cmd-statement',
@@ -87,6 +90,59 @@ export class IotixVpCmdStatementComponent extends IoTiXGVPAbstracStatement<IoTiX
     this.statements.params = [...this.values];
     this.showUpdating();
     this.update();
+  }
+
+  /** The defs of a structure command's params ([] for any other). */
+  public get structureDefs(): { name: string, type: unknown }[] {
+    const params = this.language.statements[this.statements.name]?.extensions?.params;
+
+    return params?.type === 'structure' && Array.isArray(params.defs) ? params.defs : NO_DEFS;
+  }
+
+  /** Indexes of the params a structure command has beyond its defs. */
+  public get extraParamIndexes(): number[] {
+    const count = this.structureDefs.length;
+    const length = Array.isArray(this.statements.params) ? this.statements.params.length : 0;
+
+    // The same array while nothing changes, so the *ngFor binding stays stable.
+    if (this.extraIndexes.from !== count || this.extraIndexes.to !== length) {
+      const indexes: number[] = [];
+
+      for (let i = count; i < length; i++) {
+        indexes.push(i);
+      }
+
+      this.extraIndexes = { from: count, to: length, indexes };
+    }
+
+    return this.extraIndexes.indexes;
+  }
+
+  private extraIndexes: { from: number, to: number, indexes: number[] } = { from: 0, to: 0, indexes: [] };
+
+  public paramTypeLabel(type: unknown): string {
+    return typeLabel(type);
+  }
+
+  /** Statements the command contains (which it may not), from programs entered as text. */
+  public get children(): IoTiXVPBlock {
+    const block = (this.statements as { block?: unknown }).block;
+
+    return Array.isArray(block) ? block : [];
+  }
+
+  public get hasChildren(): boolean {
+    return this.children.length > 0;
+  }
+
+  public onChildrenChange(newBlock: IoTiXVPBlock) {
+    const statement = this.statements as IoTiXVPCommand & { block?: IoTiXVPBlock };
+
+    if (newBlock.length > 0) {
+      statement.block = newBlock;
+    } else {
+      delete statement.block;
+    }
   }
 
   // Without an explicit trackBy, *ngFor tracks primitive array items by

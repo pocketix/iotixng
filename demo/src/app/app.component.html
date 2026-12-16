@@ -13,6 +13,7 @@
 <iotix-vp-program
 		[language]="metaLanguage"
 		[program]="program"
+		[settings]="settings"
 		(onProgramChange)="onProgramChange($event)">
 	<div menu *ngIf="backend.evaluateAvailable">
 		<button pButton icon="pi pi-bolt" (click)="onProgramTrigger()" [disabled]="!evaluateButtonEnabled"></button>

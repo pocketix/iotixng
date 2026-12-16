@@ -11,7 +11,15 @@ RUN npm run install:all
 # Base URL of the demo backend, e.g. /api with API_URL set at run time (see
 # demo/10-api-url.conf.template). Empty builds the offline demo without Evaluate.
 ARG API_BASE_URL=""
-RUN npm run build:demo
+# 1 turns on PostHog tracking behind the consent dialog.
+ARG ANALYTICS=""
+# Where the tracking events go, e.g. https://example.org/app/e7 forwarding to
+# PostHog (see the README); empty for PostHog Cloud.
+ARG POSTHOG_HOST=""
+# The path the demo is served under behind a proxy that strips it, e.g.
+# /pocketixng/ (the pocketix landing page's)
+ARG BASE_HREF=/
+RUN npm run build:demo -- --base-href "$BASE_HREF"
 
 # Stage 2: Serve the React app using Nginx
 FROM nginx:alpine

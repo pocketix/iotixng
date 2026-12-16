@@ -1,15 +1,18 @@
 {
   "name": "iotixng",
   "version": "0.0.1",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
   "scripts": {
-    "pretest": "node scripts/write-api-base-url.js",
+    "pretest": "node scripts/write-build-env.js",
     "test": "ng test",
     "build": "ng build",
     "install:all": "npm i",
-    "postinstall": "node scripts/write-api-base-url.js",
-    "prestart:demo": "npm run build:lib && node scripts/write-api-base-url.js",
+    "postinstall": "node scripts/write-build-env.js",
+    "prestart:demo": "npm run build:lib && node scripts/write-build-env.js",
     "start:demo": "ng serve demo",
-    "prebuild:demo": "npm run build:lib && node scripts/write-api-base-url.js",
+    "prebuild:demo": "npm run build:lib && node scripts/write-build-env.js",
     "build:demo": "ng build demo",
     "build:lib": "ng build iotixng",
     "postbuild:lib": "node scripts/link-lib.js",
@@ -17,7 +20,9 @@
     "cypress:run": "cypress run --component --browser chrome",
     "cypress:run:e2e": "cypress run --e2e --browser chrome",
     "test:component": "npm run build:lib && npm run cypress:run",
-    "test:e2e": "npm run build:lib && start-server-and-test \"ng serve demo\" http://localhost:4200 cypress:run:e2e"
+    "test:e2e": "npm run build:lib && start-server-and-test \"ng serve demo\" http://localhost:4200 cypress:run:e2e",
+    "typecheck:cypress": "tsc -p cypress/tsconfig.json",
+    "test:coverage": "rm -rf .nyc_output && npm run build:lib && COVERAGE=1 cypress run --component --browser chrome && nyc report --reporter=text --reporter=text-summary"
   },
   "peerDependencies": {
     "@angular/animations": "^20.3.30",
@@ -51,9 +56,12 @@
     "@angular/router": "^20.3.30",
     "@cypress/angular": "^5.0.0",
     "@rrweb/types": "2.0.0-alpha.17",
+    "@types/istanbul-lib-coverage": "^2.0.6",
     "@types/jasmine": "~5.1.0",
     "@types/node": "^26.4.1",
-    "cypress": "^16.0.0",
+    "babel-plugin-istanbul": "^8.0.0",
+    "cypress": "^16.6.0",
+    "istanbul-lib-coverage": "^3.2.2",
     "jasmine-core": "~5.9.0",
     "jasmine-spec-reporter": "~7.0.0",
     "karma": "~6.4.4",
@@ -63,6 +71,7 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "ng-packagr": "^20.3.2",
+    "nyc": "^17.1.0",
     "primeflex": "^2.0.0",
     "primeicons": "^5.0.0",
     "primeng": "^13.4.1",

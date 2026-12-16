@@ -1,9 +1,12 @@
 <iotix-vp-statement
     [title]="language.statements[statements.name]?.label ?? statements.name"
-    [icon]="(correctPos) ? (language.statements[statements.name]?.icon ?? defaultstatementsLanguage.icon) : language.err.icon"
-    [color]="(correctPos) ? (language.statements[statements.name]?.color ?? defaultstatementsLanguage.color) : language.err.color"
-    [backgroundColor]="(correctPos) ? (updating ? '#00AA00' : (language.statements[statements.name]?.backgroundColor ?? defaultstatementsLanguage.backgroundColor)) : language.err.backgroundColor"
-    [error]="(correctPos) ? undefined : 'Wrong position!'"
+    [icon]="(!hasError) ? (language.statements[statements.name]?.icon ?? defaultstatementsLanguage.icon) : language.err.icon"
+    [color]="(!hasError) ? (language.statements[statements.name]?.color ?? defaultstatementsLanguage.color) : language.err.color"
+    [backgroundColor]="(!hasError) ? (updating ? '#00AA00' : (language.statements[statements.name]?.backgroundColor ?? defaultstatementsLanguage.backgroundColor)) : language.err.backgroundColor"
+    [error]="errorText"
+    [incomplete]="isIncomplete"
+    [messages]="messages"
+    [path]="path"
     (onUp)="up()"
     (onDown)="down()"
     (onDelete)="delete()"
@@ -15,6 +18,7 @@
                     [value]="statements.condition"
                     [language]="language"
                     [blockType]="statements.name"
+                    [state]="conditionState"
                     (onValueChanged)="onInputChange($event)">
                 </iotix-vp-expression>
             </div>
@@ -26,6 +30,8 @@
             [language]="language"
             [parent]="statements"
             [level]="level+1"
+            [path]="path + '.block'"
+            [violations]="violations"
             (blockChange)="onBlockChange($event)"
             (onUpdate)="update()">
         </iotix-vp-block>

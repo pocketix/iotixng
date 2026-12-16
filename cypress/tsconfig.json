@@ -1,0 +1,14 @@
+{
+  // Type-checks the Cypress specs (npm run typecheck:cypress). Cypress's own
+  // webpack build only reports type errors in its log and runs the specs anyway.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "typeRoots": ["../node_modules"],
+    "types": ["cypress"],
+    "allowJs": true
+  },
+  "include": ["**/*.ts"],
+  // Node-side, like ../cypress.config.ts.
+  "exclude": ["coverage.ts"]
+}

@@ -44,3 +44,18 @@ describe("Building a program via the UI (E2E, shared cross-repo scenario)", () =
     });
   });
 });
+
+// The demo must fit a phone: with the sample program's nested statements
+// shown, nothing is wider than the screen, so there is no sideways scrolling.
+describe("The demo on a phone", () => {
+  for (const width of [320, 360]) {
+    it(`fits a ${width} px wide screen`, () => {
+      cy.viewport(width, 780);
+      cy.visit("/");
+      cy.get(common.accordion).should("be.visible");
+      cy.document().should((doc) => {
+        expect(doc.documentElement.scrollWidth, "page width").to.be.at.most(width);
+      });
+    });
+  }
+});

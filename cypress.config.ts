@@ -1,10 +1,19 @@
 import { defineConfig } from "cypress";
+import { coverageEnabled, coverageWebpackConfig, registerCoverageTasks } from "./cypress/coverage";
 
 export default defineConfig({
   component: {
     devServer: {
       framework: "angular",
       bundler: "webpack",
+      ...(coverageEnabled ? { webpackConfig: coverageWebpackConfig() } : {}),
+    },
+    setupNodeEvents(on, config) {
+      if (coverageEnabled) {
+        registerCoverageTasks(on);
+      }
+
+      return config;
     },
     // Scoped away from cypress/e2e so the e2e spec below isn't also picked
     // up as a component test.

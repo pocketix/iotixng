@@ -12,3 +12,43 @@
     align-items: center;
     gap: 5px;
 }
+
+.block-problem {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+    padding: 4px 10px;
+    font-size: 0.875rem;
+    border-radius: 4px;
+}
+
+.block-problem.incomplete {
+    color: #8a5300;
+    background-color: #fff6e0;
+    border: 1px dashed #d08700;
+}
+
+.block-problem.error {
+    color: #b00020;
+    background-color: #fdecea;
+    border: 1px dashed red;
+}
+
+.unknown-field {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+
+.unknown-field-label {
+    font-size: 0.75rem;
+    font-weight: bold;
+    min-width: 70px;
+}
+
+.unknown-field-value {
+    flex-grow: 1;
+}

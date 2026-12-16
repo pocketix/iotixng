@@ -1,6 +1,7 @@
 <div class="p-inputgroup">
-    <input class="input-field" pInputText [ngModel]="value" (input)="onInputChanged($event)" (click)="inputClicked($event)" (blur)="onInputBlur()"/>
-    <button type="button" pButton icon="pi pi-ellipsis-h" (click)="openExpDialog()" [style]="{
+    <input class="input-field" pInputText [ngModel]="value" (input)="onInputChanged($event)" (click)="inputClicked($event)" (blur)="onInputBlur()"
+        [ngClass]="state ? 'field-' + state : ''" [attr.data-state]="state ?? null"/>
+    <button type="button" pButton icon="pi pi-ellipsis-h" (click)="buttonClicked($event)" [style]="{
         'color': color,
         'background-color': backgroundColor
     }"></button>
@@ -11,19 +12,27 @@
     <div class="dealog-menu">
         <div class="p-inputgroup">
             <p-dropdown [options]="variables" [(ngModel)]="selectedVariable" placeholder="Use a variable" [baseZIndex]="200000" appendTo="body"
-                [style]="{ width: '100%' }">
+                [style]="{ width: '100%' }" panelStyleClass="expression-variable-panel">
+                <ng-template let-variable pTemplate="item">
+                    <span *ngFor="let part of variableParts(variable.label)" class="variable-part">{{ part }}</span>
+                </ng-template>
             </p-dropdown>
             <button pButton
                 type="button" icon="pi pi-plus" iconPos="left"
                 label="Add"
-                (click)="addVariable()"
-                [disabled]="actExpSyntaxError ? 'disabled' : ''">
+                (click)="addVariable()">
             </button>
         </div>
     </div>
     <textarea #expTextArea class="text-area" pInputTextarea [(ngModel)]="dialogExpressionString" [autoResize]="true"
         (input)="onExpressionInputChange()"
         [ngClass]="actExpSyntaxError ? 'error' : ''"></textarea>
+    <div class="expression-problems" *ngIf="dialogProblems.length">
+        <div class="expression-problem" *ngFor="let problem of dialogProblems">
+            <i class="pi pi-exclamation-triangle"></i>
+            <span>{{ problem.message }}</span>
+        </div>
+    </div>
     <ng-template pTemplate="footer">
         <button pButton class="p-button-success"
           type="button" icon="pi pi-check" iconPos="left"
